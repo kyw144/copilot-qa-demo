@@ -1,0 +1,5 @@
+# Projects visible in the mock Jira. Issue files (*.md) in this folder belong to a project by key prefix.
+- key: SCRUM
+  name: Acme Shop Web
+  lead: Olena Kravets (Product Owner)
+  description: Customer-facing web store of the fictional Acme Shop.

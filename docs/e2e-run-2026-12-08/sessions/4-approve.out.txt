@@ -1,0 +1,18 @@
+
+> copilot-qa-demo@0.1.0 design:approve
+> node scripts/approve-design.ts SCRUM-7 --by Claude (e2e test run)
+
+**SCRUM-7: 3 cases for 3 acceptance criteria** (3 low), status `reviewed`
+
+| Case | Title | Priority | Covers | Steps | Intent |
+|---|---|---|---|---|---|
+| SCRUM-7-TC-01 | "Name (Z - A)" sorts names in descending order ignoring case | low | AC-1 | 3 | The reported bug is fixed: a lowercase first letter no longer strands a name at the end of the list. |
+| SCRUM-7-TC-02 | "Name (A - Z)" sorts names in ascending order ignoring case | low | AC-2 | 3 | The mirror defect is fixed: lowercase names no longer jump to the front of an ascending sort. |
+| SCRUM-7-TC-03 | Price sorting still orders by price after the name-sort fix | low | AC-3 | 3 | The name-sort fix leaves price ordering untouched. |
+
+**Assumptions**, not in the ticket. Each goes into the TMS with its case, marked as an assumption:
+- SCRUM-7-TC-03: The price sort options are labelled "Price (low to high)" and "Price (high to low)", and "not affected" means products stay ordered by price (open question 2)
+warning: no invalid-value steps — check invalid inputs, error handling and abuse paths
+
+Approved by Claude (e2e test run): test-design/SCRUM-7/test-cases.yaml is now `reviewed`. Any later change to its content takes the approval away.
+To publish: `npm run design:publish -- SCRUM-7` shows the plan and `--write` carries it out. Or ask in the chat: "Publish SCRUM-7."

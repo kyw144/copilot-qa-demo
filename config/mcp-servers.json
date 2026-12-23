@@ -1,0 +1,18 @@
+{
+  "jira": {
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "tools": ["*"]
+    }
+  },
+  "tms": {
+    "qase": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@qase/mcp-server@3"],
+      "env": { "QASE_API_TOKEN": "${QASE_API_TOKEN}" },
+      "tools": ["*"]
+    }
+  }
+}

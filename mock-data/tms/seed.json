@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "code": "SHOPQA",
+      "title": "Acme Shop Web",
+      "description": "Test repository for the Acme Shop web store (mock test management system)."
+    }
+  ],
+  "suites": [
+    {
+      "id": 1,
+      "project": "SHOPQA",
+      "title": "Checkout",
+      "parent_id": null,
+      "description": "Cart, checkout steps, payment"
+    },
+    {
+      "id": 2,
+      "project": "SHOPQA",
+      "title": "Cart",
+      "parent_id": 1
+    },
+    {
+      "id": 3,
+      "project": "SHOPQA",
+      "title": "Payment",
+      "parent_id": 1
+    },
+    {
+      "id": 4,
+      "project": "SHOPQA",
+      "title": "Account",
+      "parent_id": null,
+      "description": "Sign-up, sign-in, profile"
+    }
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "project": "SHOPQA",
+      "suite_id": 2,
+      "title": "Add an item to the cart from the product page",
+      "description": "",
+      "preconditions": "A product with stock is available.",
+      "postconditions": "",
+      "priority": "high",
+      "severity": "major",
+      "type": "smoke",
+      "layer": "e2e",
+      "behavior": "positive",
+      "status": "actual",
+      "automation": "automated",
+      "tags": [
+        "cart",
+        "smoke",
+        "SCRUM-1"
+      ],
+      "steps": [
+        {
+          "position": 1,
+          "action": "Open a product page and select Add to cart",
+          "expected_result": "The mini-cart shows 1 item and the product's price"
+        }
+      ],
+      "author": "Marta Hnatiuk (QA Engineer)",
+      "created_at": "2026-03-02T10:00:00.000Z",
+      "updated_at": "2026-03-02T10:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "project": "SHOPQA",
+      "suite_id": 2,
+      "title": "Remove an item from the cart with the Remove button",
+      "description": "",
+      "preconditions": "The cart contains two different products.",
+      "postconditions": "",
+      "priority": "medium",
+      "severity": "normal",
+      "type": "functional",
+      "layer": "e2e",
+      "behavior": "positive",
+      "status": "actual",
+      "automation": "automated",
+      "tags": [
+        "cart",
+        "SCRUM-1"
+      ],
+      "steps": [
+        {
+          "position": 1,
+          "action": "Open the cart and select Remove on the first line",
+          "expected_result": "The line disappears and the subtotal is reduced by its amount"
+        }
+      ],
+      "author": "Marta Hnatiuk (QA Engineer)",
+      "created_at": "2026-03-02T10:05:00.000Z",
+      "updated_at": "2026-03-02T10:05:00.000Z"
+    },
+    {
+      "id": 3,
+      "project": "SHOPQA",
+      "suite_id": 2,
+      "title": "Changing the quantity with the + and − buttons updates the subtotal",
+      "description": "",
+      "preconditions": "The cart contains 1 × a product priced €12.00.",
+      "postconditions": "",
+      "priority": "high",
+      "severity": "major",
+      "type": "functional",
+      "layer": "e2e",
+      "behavior": "positive",
+      "status": "actual",
+      "automation": "to be automated",
+      "tags": [
+        "cart",
+        "SCRUM-1"
+      ],
+      "steps": [
+        {
+          "position": 1,
+          "action": "Select + next to the quantity",
+          "expected_result": "Quantity shows 2 and the subtotal shows €24.00"
+        },
+        {
+          "position": 2,
+          "action": "Select − twice",
+          "expected_result": "The line is removed and the cart is empty"
+        }
+      ],
+      "author": "Marta Hnatiuk (QA Engineer)",
+      "created_at": "2026-03-02T10:10:00.000Z",
+      "updated_at": "2026-03-02T10:10:00.000Z"
+    },
+    {
+      "id": 4,
+      "project": "SHOPQA",
+      "suite_id": 3,
+      "title": "Pay for an order with a saved card",
+      "description": "",
+      "preconditions": "Signed-in customer with a saved test card; cart is not empty.",
+      "postconditions": "",
+      "priority": "high",
+      "severity": "critical",
+      "type": "smoke",
+      "layer": "e2e",
+      "behavior": "positive",
+      "status": "actual",
+      "automation": "automated",
+      "tags": [
+        "payment",
+        "smoke",
+        "SCRUM-2"
+      ],
+      "steps": [
+        {
+          "position": 1,
+          "action": "Proceed to checkout and choose the saved card",
+          "expected_result": "The order summary shows the card's last four digits"
+        },
+        {
+          "position": 2,
+          "action": "Select Place order",
+          "expected_result": "The confirmation page shows an order number and the charged total"
+        }
+      ],
+      "author": "Marta Hnatiuk (QA Engineer)",
+      "created_at": "2026-04-14T09:00:00.000Z",
+      "updated_at": "2026-04-14T09:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "project": "SHOPQA",
+      "suite_id": 4,
+      "title": "Sign in with a valid email and password",
+      "description": "",
+      "preconditions": "A registered, active account.",
+      "postconditions": "",
+      "priority": "high",
+      "severity": "critical",
+      "type": "smoke",
+      "layer": "e2e",
+      "behavior": "positive",
+      "status": "actual",
+      "automation": "automated",
+      "tags": [
+        "account",
+        "smoke",
+        "SHOP-12"
+      ],
+      "steps": [
+        {
+          "position": 1,
+          "action": "Enter the account's email and password and select Sign in",
+          "expected_result": "The account menu shows the customer's first name"
+        }
+      ],
+      "author": "Marta Hnatiuk (QA Engineer)",
+      "created_at": "2026-02-20T08:30:00.000Z",
+      "updated_at": "2026-02-20T08:30:00.000Z"
+    },
+    {
+      "id": 6,
+      "project": "SHOPQA",
+      "suite_id": 1,
+      "title": "Newsletter promo banner code is applied by support on request",
+      "description": "Legacy flow: customers sent their newsletter code to support, who applied it to the order manually.",
+      "preconditions": "A support agent account; a placed order.",
+      "postconditions": "",
+      "priority": "low",
+      "severity": "minor",
+      "type": "functional",
+      "layer": "e2e",
+      "behavior": "positive",
+      "status": "actual",
+      "automation": "manual",
+      "tags": [
+        "promotions",
+        "legacy",
+        "SCRUM-3"
+      ],
+      "steps": [
+        {
+          "position": 1,
+          "action": "As a support agent, open the order and enter the newsletter code in the back office",
+          "expected_result": "The order total is reduced and the customer receives an updated confirmation email"
+        }
+      ],
+      "author": "Marta Hnatiuk (QA Engineer)",
+      "created_at": "2025-11-05T14:00:00.000Z",
+      "updated_at": "2025-11-05T14:00:00.000Z"
+    }
+  ],
+  "runs": []
+}

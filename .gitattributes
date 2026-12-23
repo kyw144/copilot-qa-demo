@@ -1,0 +1,2 @@
+# Keep LF line endings in every checkout, Windows included: the mock servers, the tests and Copilot read these files.
+* text=auto eol=lf

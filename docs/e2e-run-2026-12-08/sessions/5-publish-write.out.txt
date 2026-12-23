@@ -1,0 +1,17 @@
+
+> copilot-qa-demo@0.1.0 design:publish
+> node scripts/publish-design.ts SCRUM-7 --write
+
+**SCRUM-7 → SHOPQA › Catalog**: 3 created.
+
+test-design/SCRUM-7/test-cases.yaml is now `published`, with the id of every case.
+
+A comment for SCRUM-7, to post once the user agrees:
+
+Test cases for SCRUM-7 are in the test management system: SHOPQA › Catalog (3 new), reviewed by Claude (e2e test run).
+
+| Case | TMS | Action | Title |
+|---|---|---|---|
+| SCRUM-7-TC-01 | SHOPQA-1 | new | "Name (Z - A)" sorts names in descending order ignoring case |
+| SCRUM-7-TC-02 | SHOPQA-2 | new | "Name (A - Z)" sorts names in ascending order ignoring case |
+| SCRUM-7-TC-03 | SHOPQA-3 | new | Price sorting still orders by price after the name-sort fix |

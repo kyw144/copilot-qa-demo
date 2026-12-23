@@ -1,0 +1,28 @@
+# The repository's own checks on every push and pull request: types, the tests of the mock servers,
+# hooks, validator, publisher and pipeline, and the validation of every test design in test-design/.
+# The rules that must hold for everyone are code, and code only protects when something runs it.
+# It needs no secrets and starts no Copilot session.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check

@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../schemas/test-cases.schema.json
+ticket: SCRUM-7
+title: Sorting by "Name (Z - A)" puts lowercase product names at the end
+status: published
+suite: Catalog
+designed_by: GitHub Copilot (DeepSeek V4 Pro)
+reviewed_by: Claude (e2e test run)
+approval:
+  at: 2026-12-08T06:15:53Z
+  hash: sha256:568db712015007291d01e2431381198f95bebc22fbe25ce94eb7424f2e1cf6b9
+ticket_updated: 2026-12-04T11:30:00Z
+techniques: [equivalence-partitioning, checklist]
+
+acceptance_criteria:
+  - id: AC-1
+    text: Choosing "Name (Z - A)" sorts products by name in descending order, ignoring case.
+  - id: AC-2
+    text: Choosing "Name (A - Z)" sorts products by name in ascending order, ignoring case.
+  - id: AC-3
+    text: Price sorting is not affected.
+
+cases:
+  - id: SCRUM-7-TC-01
+    title: '"Name (Z - A)" sorts names in descending order ignoring case'
+    objective: 'The reported bug is fixed: a lowercase first letter no longer strands a name at the end of the list.'
+    type: functional
+    behavior: positive
+    layer: e2e
+    priority: low
+    technique: equivalence-partitioning
+    covers: [AC-1]
+    preconditions:
+      - A product list containing "Wrench" (€12.00), "Drill" (€39.00), "mini drill bits set" (€5.00) and "apple peeler" (€20.00)
+    steps:
+      - action: Open the product list
+        expected: The list shows "Wrench", "Drill", "mini drill bits set" and "apple peeler"
+      - action: Choose "Name (Z - A)" in the sort drop-down
+        expected: 'Products are ordered by name descending, ignoring case: "Wrench", "mini drill bits set", "Drill", "apple peeler"'
+      - action: Check where the lowercase name sits
+        data: name starts with a lowercase letter = "mini drill bits set"
+        expected: '"mini drill bits set" appears between "Wrench" and "Drill" (M between W and D), not stranded below the capitalized names'
+    tags: [catalog, smoke]
+    automation: candidate
+    tms_id: SHOPQA-1
+    tms_updated_at: 2026-12-08T06:17:20+00:00
+
+  - id: SCRUM-7-TC-02
+    title: '"Name (A - Z)" sorts names in ascending order ignoring case'
+    objective: 'The mirror defect is fixed: lowercase names no longer jump to the front of an ascending sort.'
+    type: functional
+    behavior: positive
+    layer: e2e
+    priority: low
+    technique: equivalence-partitioning
+    covers: [AC-2]
+    preconditions:
+      - A product list containing "Wrench" (€12.00), "Drill" (€39.00), "mini drill bits set" (€5.00) and "apple peeler" (€20.00)
+    steps:
+      - action: Open the product list
+        expected: The list shows "Wrench", "Drill", "mini drill bits set" and "apple peeler"
+      - action: Choose "Name (A - Z)" in the sort drop-down
+        expected: 'Products are ordered by name ascending, ignoring case: "apple peeler", "Drill", "mini drill bits set", "Wrench"'
+      - action: Check where the lowercase name sits
+        data: name starts with a lowercase letter = "mini drill bits set"
+        expected: '"mini drill bits set" appears between "Drill" and "Wrench" (M between D and W), interleaved with the capitalized names'
+    tags: [catalog, smoke]
+    automation: candidate
+    tms_id: SHOPQA-2
+    tms_updated_at: 2026-12-08T06:17:20+00:00
+
+  - id: SCRUM-7-TC-03
+    title: Price sorting still orders by price after the name-sort fix
+    objective: The name-sort fix leaves price ordering untouched.
+    type: regression
+    behavior: positive
+    layer: e2e
+    priority: low
+    technique: checklist
+    covers: [AC-3]
+    preconditions:
+      - A product list containing "Wrench" (€12.00), "Drill" (€39.00), "mini drill bits set" (€5.00) and "apple peeler" (€20.00)
+    steps:
+      - action: Open the product list
+        expected: The list shows "Wrench" (€12.00), "Drill" (€39.00), "mini drill bits set" (€5.00) and "apple peeler" (€20.00)
+      - action: Choose "Price (low to high)" in the sort drop-down
+        expected: 'Products are ordered by price ascending: "mini drill bits set" (€5.00), "Wrench" (€12.00), "apple peeler" (€20.00), "Drill" (€39.00) — by price, not by name'
+      - action: Choose "Price (high to low)" in the sort drop-down
+        expected: 'Products are ordered by price descending: "Drill" (€39.00), "apple peeler" (€20.00), "Wrench" (€12.00), "mini drill bits set" (€5.00)'
+    assumptions:
+      - The price sort options are labelled "Price (low to high)" and "Price (high to low)", and "not affected" means products stay ordered by price (open question 2)
+    tags: [catalog, regression]
+    automation: candidate
+    tms_id: SHOPQA-3
+    tms_updated_at: 2026-12-08T06:17:21+00:00

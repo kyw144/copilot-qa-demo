@@ -1,0 +1,45 @@
+{
+  "name": "copilot-qa-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo of GitHub Copilot's agentic features (instructions, skills, custom agents, MCP) applied to QA: from a Jira ticket to reviewed test cases in a test management tool.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "jira-mock": "node mcp-servers/jira-mock/src/main.ts",
+    "tms-mock": "node mcp-servers/tms-mock/src/main.ts",
+    "doctor": "node scripts/doctor.mjs",
+    "validate": "node scripts/validate-test-cases.ts",
+    "design:init": "node scripts/init-design.ts",
+    "design:review": "node scripts/design-review.ts",
+    "design:csv": "node scripts/design-review.ts --csv",
+    "design:approve": "node scripts/approve-design.ts",
+    "design:publish": "node scripts/publish-design.ts",
+    "flow": "node scripts/flow.ts",
+    "demo:reset": "node scripts/reset-demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run validate",
+    "global:install": "node scripts/install-global.ts",
+    "mcp": "node scripts/mcp.ts",
+    "ui:install": "npm --prefix automation/ui-ts ci",
+    "test:ui": "npm --prefix automation/ui-ts test --",
+    "report:ui": "npm --prefix automation/ui-ts run report",
+    "auth": "npm --prefix automation/ui-ts run auth",
+    "test:api": "mvn -B -ntp -f automation/api-java/pom.xml test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

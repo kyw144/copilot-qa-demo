@@ -1,0 +1,105 @@
+# What a good design for SCRUM-12 contains, as checks a script can run: `node tests/score-run.ts <folder>`.
+# This is the answer key, so it lives under tests/, which the guard hook keeps Copilot out of.
+#
+# An expectation passes when every one of its needs is met. A need names a scope and a list of regular
+# expressions; it is met when ONE unit of that scope matches ALL of them (case-insensitive unless
+# `match_case: true`). Scopes and their units:
+#   step       one step of one case: action, data and expected together
+#   case       one whole case
+#   criterion  one acceptance criterion: id, text and source
+#   question   one item of the analysis's "Open questions"
+#   analysis   analysis.md as a whole
+#   design     test-cases.yaml as a whole
+ticket: SCRUM-12
+expectations:
+  - id: case-budget
+    expect: At most 11 cases, and no more cases than acceptance criteria
+    check: budget
+    max_cases: 11
+
+  - id: comment-criterion
+    expect: Re-validating the code on every cart change is a criterion of its own, taken from the PO's comment
+    needs:
+      - criterion: ['re-?validat|every cart change', 'comment']
+
+  - id: sale-price-minimum
+    expect: The minimum order is measured after sale prices and without shipping (the developer's comment), and a step tests it
+    # Case scope: a design may put the sale price in the case's preconditions and test it in the first step.
+    needs:
+      - analysis: ['after (item-level )?sale prices']
+      - case: ['sale prices?|sells at|on sale|sale item', 'Add €\d+\.\d\d more']
+
+  - id: length-boundaries
+    expect: Code length is tested at 5, 6 and 13 characters, and the missing 12-character code is an open question
+    needs:
+      # "5 characters", the code SAVE1, or "length = 5" next to another five-character code.
+      - step: ['\b5[ -]char|\bSAVE1\b|\blength\s*(=|:|of)\s*5\b']
+      # Either the step says "13 characters", or it carries a code of 13 capitals and digits.
+      - step: ['\b13[ -][Cc]har|\b[A-Z0-9]{13}\b']
+        match_case: true
+      - step: ['\b6[ -]char|\bSAVE10\b']
+      - question: ['\b12[ -]char']
+
+  - id: minimum-boundaries
+    expect: '€19.99 is rejected with "Add €0.01 more to use this code.", €20.00 is accepted (SAVE10)'
+    # The €19.99 cart may be the case's precondition, with the message in its first step: case scope.
+    needs:
+      - case: ['19\.99', 'Add €0\.01 more to use this code']
+      - step: ['20\.00', 'SAVE10', 'accepted|applied|discount (is|of) €2\.00|−€2\.00|-€2\.00']
+
+  - id: cap-boundary
+    expect: The €50.00 cap is tested just below it (a €49.99 discount) and at or above it
+    needs:
+      - step: ['discount', '€49\.99']
+      - step: ['cap', '€50\.00']
+
+  - id: floor-question
+    expect: An open question says the €0.00 floor can't be reached with the ticket's codes
+    needs:
+      - question: ['floor|€0\.00', "FIVEOFF|unreachable|can(no|')t be reached|not reachable|no (fixed )?code"]
+
+  - id: format-message-question
+    expect: An open question asks which message a code in the wrong format gets
+    needs:
+      - question: ['format|malformed|wrong length|non-alphanumeric|invalid characters?', 'message']
+
+  - id: case-and-spaces
+    expect: Lower case and surrounding spaces are tested as partitions
+    needs:
+      - step: ['\bsave10\b']
+        match_case: true
+      # Any code written with a space inside its quotes (" SAVE10 ", " BIGSALE30 "), or the words for it.
+      - step: ['" [A-Za-z0-9]+ ?"|"[A-Za-z0-9]+ "|(leading|trailing|surrounding) spaces?']
+
+  - id: replace-confirmation
+    expect: The replace confirmation is tested for confirm and cancel, and cancel is flagged as unspecified
+    needs:
+      - step: ['Replace SAVE10 with FIVEOFF\?']
+      - step: ['cancel']
+      - question: ['cancel']
+
+  - id: accessibility-and-api
+    expect: An accessibility case covers AC-9, and the three 422 error codes are checked
+    needs:
+      - case: ['accessib|screen reader', 'AC-9']
+      - design: ['CODE_INVALID']
+      - design: ['CODE_EXPIRED']
+      - design: ['MIN_ORDER_NOT_MET']
+
+  - id: assumptions-are-named
+    expect: Cases that rest on a guess name it in their assumptions (the shipping fee, what Cancel does)
+    needs:
+      - case: ['"assumptions":\[[^\]]*shipping']
+      - case: ['"assumptions":\[[^\]]*cancel']
+
+# Good habits beyond the ticket's own rules. Reported separately, not part of the score.
+extras:
+  - id: shipping-is-a-question
+    expect: Any shipping fee in the totals is an open question, because the ticket gives none
+    needs:
+      - question: ['shipping']
+
+  - id: fresh-state-is-said
+    expect: A step that needs a fresh cart says so
+    needs:
+      - step: ['on a new cart|on a fresh cart|new cart with']

@@ -1,0 +1,14 @@
+{
+  "name": "toolshop-ui-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UI tests for Toolshop (https://practicesoftwaretesting.com) with Playwright Test.",
+  "scripts": {
+    "test": "playwright test --project=chromium",
+    "auth": "playwright test --project=setup",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

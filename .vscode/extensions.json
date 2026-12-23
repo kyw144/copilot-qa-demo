@@ -1,0 +1,4 @@
+{
+  // Schema validation and completion for test-design/**/test-cases.yaml while you review them.
+  "recommendations": ["redhat.vscode-yaml"]
+}

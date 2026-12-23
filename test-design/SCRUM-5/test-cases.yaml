@@ -1,0 +1,221 @@
+# yaml-language-server: $schema=../../schemas/test-cases.schema.json
+ticket: SCRUM-5
+title: Filter products by a price range
+status: published
+suite: Catalog
+designed_by: Codex
+reviewed_by: QA Lead
+approval:
+  at: 2026-12-08T12:19:35Z
+  hash: sha256:ad5d57777480b9e8e9faf2f8e41dabc28c2a0f914a749ada60ae1bcd197d8e31
+ticket_updated: "2026-12-08T07:35:16.311+02:00"
+techniques: [boundary-value-analysis, equivalence-partitioning, checklist, decision-table]
+
+acceptance_criteria:
+  - id: AC-1
+    text: A slider with two handles sets the range. The scale runs from €0 to €200 in steps of €1.
+  - id: AC-2
+    text: The default range is €1 to €100.
+  - id: AC-3
+    text: "The handles cannot cross: the minimum stays at least €1 below the maximum."
+  - id: AC-4
+    text: 'The current range is shown as text next to the slider, for example "€1 – €100".'
+  - id: AC-5
+    text: The price filter combines with the category and brand filters from SCRUM-4.
+  - id: AC-6
+    text: Sale products are filtered by their sale price.
+
+cases:
+  - id: SCRUM-5-TC-01
+    title: Both handles select whole euros on the €0–€200 scale
+    objective: Check the slider endpoints and adjacent values, and reject selections outside the scale or between increments.
+    type: functional
+    behavior: mixed
+    layer: e2e
+    priority: high
+    technique: boundary-value-analysis
+    covers: [AC-1]
+    steps:
+      - action: Open the storefront product list and locate the price slider in the filter panel.
+        expected: One price slider has two handles, one for the minimum and one for the maximum.
+      - action: Drag the minimum handle to the left end of the track and release.
+        data: Minimum €0
+        expected: The selected minimum is €0.
+      - action: Move the minimum handle right to the first selectable value after €0 and release.
+        data: €0 → next value
+        expected: The selected minimum is €1.
+      - action: Drag the maximum handle to the right end of the track and release.
+        data: Maximum €200
+        expected: The selected maximum is €200.
+      - action: Move the maximum handle left to the first selectable value below €200 and release.
+        data: €200 → previous value
+        expected: The selected maximum is €199.
+      - action: Release the minimum handle between the pointer positions for €50 and €51.
+        data: Target the midpoint between €50 and €51
+        expected: The selected minimum is either €50 or €51, never fractional.
+      - action: Drag the minimum handle past the left end while keeping it held, then release.
+        data: Attempt a value below €0 (next off-scale step is −€1)
+        expected: No value below €0 can be selected.
+      - action: Drag the maximum handle past the right end while keeping it held, then release.
+        data: Attempt a value above €200 (next off-scale step is €201)
+        expected: No value above €200 can be selected.
+    tags: [catalog, price-filter]
+    automation: candidate
+    tms_id: SHOPQA-4
+    tms_updated_at: 2026-12-08T12:20:02+00:00
+
+  - id: SCRUM-5-TC-02
+    title: A fresh product list starts with a €1 minimum and a €100 maximum
+    objective: Confirm both initial values before the shopper adjusts the slider.
+    type: functional
+    behavior: positive
+    layer: e2e
+    priority: high
+    technique: checklist
+    covers: [AC-2]
+    steps:
+      - action: In a fresh browser session, open the storefront product list and find the price slider without moving it.
+        expected: The initial minimum is €1 and the initial maximum is €100.
+      - action: Drag and release each handle to set a different range.
+        data: €10–€80
+        expected: The minimum is €10 and the maximum is €80.
+      - action: Open the storefront product list in a separate clean browser context (no cookies or site storage); do not touch the slider.
+        expected: The initial minimum is €1 and the initial maximum is €100.
+    tags: [catalog, price-filter, smoke]
+    automation: candidate
+    tms_id: SHOPQA-5
+    tms_updated_at: 2026-12-08T12:20:02+00:00
+
+  - id: SCRUM-5-TC-03
+    title: Neither handle can close the gap below €1 or cross the other
+    objective: Reach the smallest permitted range and try to close or invert it from both directions.
+    type: functional
+    behavior: mixed
+    layer: e2e
+    priority: high
+    technique: boundary-value-analysis
+    covers: [AC-3]
+    steps:
+      - action: Open the storefront product list and set the price range to €40–€43.
+        data: Minimum €40; maximum €43
+        expected: The selected minimum and maximum are €40 and €43.
+      - action: Move the minimum handle up to €42 and release.
+        data: €42–€43
+        expected: The minimum can be set exactly €1 below the maximum.
+      - action: Move the minimum handle back to €40, then move the maximum handle down to €41 and release.
+        data: €40–€41
+        expected: The maximum can be set exactly €1 above the minimum.
+      - action: With €40–€41 selected, drag the minimum handle to the maximum handle's position and release.
+        data: Attempt minimum = maximum = €41
+        expected: The handles do not overlap at the same value; the minimum remains at least €1 below the maximum.
+      - action: Set €40–€41 again if needed, then drag the maximum handle to the minimum handle's position and release.
+        data: Attempt minimum = maximum = €40
+        expected: The handles do not overlap at the same value; the maximum remains at least €1 above the minimum.
+      - action: Set €40–€41 again if needed, then drag the minimum handle right toward €45.
+        data: Attempt minimum €45 past maximum €41
+        expected: The minimum handle does not pass the maximum handle during the drag or after release; the selected values remain at least €1 apart.
+      - action: Set €40–€41 again, then drag the maximum handle left toward €36.
+        data: Attempt maximum €36 past minimum €40
+        expected: The maximum handle does not pass the minimum handle during the drag or after release; the selected values remain at least €1 apart.
+    tags: [catalog, price-filter]
+    automation: candidate
+    tms_id: SHOPQA-6
+    tms_updated_at: 2026-12-08T12:20:02+00:00
+
+  - id: SCRUM-5-TC-04
+    title: Text next to the slider reflects the selected minimum and maximum
+    objective: Check the documented range label and ensure it updates after either handle changes.
+    type: functional
+    behavior: positive
+    layer: e2e
+    priority: medium
+    technique: checklist
+    covers: [AC-4]
+    steps:
+      - action: Open the storefront product list in a fresh session and read the text next to the price slider.
+        expected: 'The text next to the slider shows "€1 – €100".'
+      - action: Drag the minimum handle to €20 and release it; leave the maximum at €100.
+        data: Minimum €20; maximum €100
+        expected: 'The text next to the slider shows "€20 – €100".'
+      - action: Drag the maximum handle to €50 and release it; leave the minimum at €20.
+        data: Minimum €20; maximum €50
+        expected: 'The text next to the slider shows "€20 – €50".'
+    tags: [catalog, price-filter]
+    automation: candidate
+    tms_id: SHOPQA-7
+    tms_updated_at: 2026-12-08T12:20:02+00:00
+
+  - id: SCRUM-5-TC-05
+    title: Price, category, and brand all constrain the same product list
+    objective: Isolate each filter's effect, check both price edges, and confirm OR within each category and brand group.
+    type: functional
+    behavior: mixed
+    layer: e2e
+    priority: high
+    technique: decision-table
+    covers: [AC-5]
+    preconditions:
+      - Use a test catalogue containing only the ten non-sale products below. Map Cat A and Cat B to two non-overlapping selectable leaf categories and Brand A and Brand B to two distinct selectable brands.
+      - "Cat A / Brand A: Below €19.99, Low Edge €20.00, Low Inside €20.01, High Inside €49.99, High Edge €50.00, Above €50.01, and Core €30.00."
+      - "Other fixtures: Other Category (Cat B / Brand A, €30.00); Other Brand (Cat A / Brand B, €30.00); Other Both (Cat B / Brand B, €30.00)."
+    assumptions:
+      - Products priced exactly at either selected bound are included (open question 1).
+    steps:
+      - action: Open the storefront product list in a fresh session with no categories or brands selected.
+        expected: The price slider, category controls, and brand controls are available.
+      - action: Drag and release the handles to select the price range; leave category and brand unselected.
+        data: €20–€50; no category or brand selected
+        expected: Low Edge, Low Inside, High Inside, High Edge, Core, Other Category, Other Brand, and Other Both appear. Below (€19.99) and Above (€50.01) are absent.
+      - action: Select Cat A and leave both brands unselected.
+        data: Cat A; €20–€50
+        expected: Low Edge, Low Inside, High Inside, High Edge, Core, and Other Brand appear. Products outside Cat A or outside the price range do not appear.
+      - action: Select Brand A while keeping Cat A and the price range.
+        data: Cat A; Brand A; €20–€50
+        expected: Only Low Edge, Low Inside, High Inside, High Edge, and Core appear. Other Category fails only category, Other Brand fails only brand, and Below and Above fail only price.
+      - action: Add Cat B without clearing Cat A or Brand A.
+        data: Cat A or Cat B; Brand A; €20–€50
+        expected: The five Cat A / Brand A results remain and Other Category joins them. Other Brand and Other Both are still absent.
+      - action: Add Brand B without clearing Brand A or either category.
+        data: Cat A or Cat B; Brand A or Brand B; €20–€50
+        expected: All eight in-range fixtures appear, including Other Brand and Other Both. Below and Above are still absent.
+      - action: Clear Cat B and Brand B, then narrow the range without changing Cat A or Brand A.
+        data: Cat A; Brand A; €25–€45
+        expected: Only Core remains; narrowing the price does not bring back products from the unselected category or brand.
+      - action: Move the maximum to €70 first, then the minimum to €60, keeping Cat A and Brand A selected.
+        data: Cat A; Brand A; €60–€70
+        expected: 'No products are shown; the list displays "There are no products found."'
+    tags: [catalog, price-filter, smoke]
+    automation: candidate
+    tms_id: SHOPQA-8
+    tms_updated_at: 2026-12-08T12:20:02+00:00
+
+  - id: SCRUM-5-TC-06
+    title: Sale price, not regular price, determines whether a sale item is listed
+    objective: Distinguish sale-price filtering from regular-price filtering for both inclusion and exclusion.
+    type: functional
+    behavior: mixed
+    layer: e2e
+    priority: high
+    technique: decision-table
+    covers: [AC-6]
+    preconditions:
+      - Use a test catalogue with five visible fixtures and no competing filters or search text.
+      - "Active sale fixtures (regular price → sale price): Drops In €60.00 → €30.00; Drops Out €35.00 → €19.00; Both In €45.00 → €25.00; Both Out €70.00 → €55.00."
+      - "No Sale is a non-sale fixture priced at €30.00."
+    steps:
+      - action: Open the storefront product list and set the slider to a range covering all fixtures.
+        data: €0–€100; no category or brand selected
+        expected: All five fixtures appear.
+      - action: Narrow the selected range, then inspect the fixtures whose effective price is inside it.
+        data: €20–€50; Drops In at €30.00, Both In at €25.00, No Sale at €30.00
+        expected: Drops In, Both In, and No Sale appear. Drops In qualifies despite its €60.00 regular price.
+      - action: Keep the same range and inspect the list for the other two sale fixtures.
+        data: Drops Out at €19.00 (regular €35.00); Both Out at €55.00 (regular €70.00)
+        expected: Drops Out and Both Out are absent. The €35.00 regular price does not qualify Drops Out.
+      - action: Move the minimum to €15 and then the maximum to €21; inspect the list again.
+        data: €15–€21
+        expected: Drops Out now appears at a sale price of €19.00; the four fixtures with effective prices above €21 are absent.
+    tags: [catalog, price-filter, smoke]
+    automation: candidate
+    tms_id: SHOPQA-9
+    tms_updated_at: 2026-12-08T12:20:02+00:00

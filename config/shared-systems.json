@@ -1,0 +1,23 @@
+{
+  "jira": {
+    "label": "Jira",
+    "bareToolPattern": "jira|confluence|atlassian|compass",
+    "readOnlyTools": [
+      "getAccessibleAtlassianResources",
+      "atlassianUserInfo",
+      "listJiraProjects",
+      "getJiraIssue",
+      "listJiraIssueComments",
+      "searchJiraIssuesUsingJql",
+      "listJiraIssueTransitions"
+    ],
+    "confirm": "Confirm that you want this change made in Jira."
+  },
+  "tms": {
+    "label": "the test management system",
+    "bareToolPattern": "^(qase|qql)_",
+    "readOnlyTools": ["qase_project_context", "qase_list", "qase_get", "qase_discover_tools", "qase_review_list", "qase_tool_help", "qql_help", "qql_search"],
+    "project": "SHOPQA",
+    "confirm": "Confirm this change to the test management system."
+  }
+}

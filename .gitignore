@@ -1,0 +1,17 @@
+node_modules/
+# Runtime state written by the mock Jira / TMS servers during a demo (npm run demo:reset clears it)
+.demo-state/
+# Local secrets for real Jira / TMS accounts — never commit
+.env
+*.local.json
+# Spreadsheet exports, regenerated from test-cases.yaml by npm run design:csv
+test-design/**/*.csv
+# Transcripts exported by copilot --share
+copilot-session-*.md
+copilot-*-run.md
+# Build output of the automation examples
+automation/api-java/target/
+automation/ui-ts/node_modules/
+automation/ui-ts/test-results/
+automation/ui-ts/playwright-report/
+automation/ui-ts/playwright/.auth/

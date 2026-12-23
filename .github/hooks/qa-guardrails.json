@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "matcher": ".*(edit|create|write|patch|str_replace).*",
+        "command": "node .github/hooks/scripts/validate-after-edit.ts",
+        "cwd": ".",
+        "timeoutSec": 30
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": ".*",
+        "command": "node .github/hooks/scripts/guard-shared-writes.ts",
+        "cwd": ".",
+        "timeoutSec": 10
+      },
+      {
+        "type": "command",
+        "matcher": ".*",
+        "command": "node .github/hooks/scripts/guard-human-commands.ts",
+        "cwd": ".",
+        "timeoutSec": 10
+      },
+      {
+        "type": "command",
+        "matcher": ".*",
+        "command": "node .github/hooks/scripts/guard-demo-internals.ts",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

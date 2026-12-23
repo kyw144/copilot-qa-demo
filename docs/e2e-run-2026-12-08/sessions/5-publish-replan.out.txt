@@ -1,0 +1,5 @@
+
+> copilot-qa-demo@0.1.0 design:publish
+> node scripts/publish-design.ts SCRUM-7
+
+Publishing SCRUM-7 failed: (b ?? "").trim is not a function

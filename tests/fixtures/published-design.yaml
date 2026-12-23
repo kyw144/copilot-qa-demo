@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../schemas/test-cases.schema.json
+# Test data for tests/publish.test.ts and tests/validate.test.ts, written by hand: a small published
+# design for SCRUM-12. The tests load it into a fresh mock TMS (after the six seed cases, so its cases
+# become SHOPQA-7 … SHOPQA-10) and then publish a follow-up design for SCRUM-17 against it.
+# Not demo content: the demo starts with no designs at all.
+ticket: SCRUM-12
+title: Apply a discount code at checkout
+status: published
+suite: Checkout/Discount codes
+designed_by: Test fixture
+reviewed_by: Marta Hnatiuk
+approval:
+  at: 2026-11-28T09:30:00Z
+  hash: sha256:12d9cabff3e9d431d37dc62c5ee9376efc79fb8319d423e4de4b05503c4f7227
+ticket_updated: 2026-11-27T14:03:00Z
+techniques: [decision-table, use-case, checklist, state-transition]
+
+acceptance_criteria:
+  - id: AC-7
+    text: Only one code per order. Applying a second code shows the confirmation "Replace SAVE10 with FIVEOFF?"; confirming replaces the first code.
+  - id: AC-8
+    text: After a code is applied, a discount line (code and amount) is shown and the order total updates without a page reload. The shopper can remove the code with Remove.
+  - id: AC-9
+    text: Errors are announced to screen readers and the field has a visible label (WCAG 2.2 AA).
+  - id: AC-10
+    text: The code is re-validated on every cart change. If it is no longer valid, it is removed automatically with the notice "Your code SAVE10 was removed because your order no longer meets its conditions."
+    source: comment by Olena Kravets (Product Owner), 2026-11-20
+
+cases:
+  - id: SCRUM-12-TC-01
+    title: A second code replaces the first only after the shopper confirms
+    type: functional
+    behavior: positive
+    layer: e2e
+    priority: high
+    technique: decision-table
+    covers: [AC-7]
+    preconditions:
+      - Cart subtotal €40.00 with SAVE10 applied
+    steps:
+      - action: Enter FIVEOFF and select Apply
+        expected: The confirmation "Replace SAVE10 with FIVEOFF?" is shown and SAVE10 is still applied
+      - action: Confirm
+        expected: The discount line shows "FIVEOFF −€5.00" and SAVE10 is gone
+    tags: [discount-code]
+    automation: candidate
+    tms_id: SHOPQA-7
+
+  - id: SCRUM-12-TC-02
+    title: An applied code shows a discount line, updates the total without a reload and can be removed
+    type: functional
+    behavior: positive
+    layer: e2e
+    priority: high
+    technique: use-case
+    covers: [AC-8]
+    preconditions:
+      - Cart subtotal €40.00, no code applied
+    steps:
+      - action: Apply SAVE10
+        expected: A discount line "SAVE10 −€4.00" appears and the order total drops by €4.00 without a page reload
+      - action: Select Remove on the discount line
+        expected: The discount line disappears and the order total goes back up by €4.00 without a page reload
+    tags: [discount-code, smoke]
+    automation: candidate
+    tms_id: SHOPQA-8
+
+  - id: SCRUM-12-TC-03
+    title: The code field has a visible label and its messages are announced to screen readers
+    type: accessibility
+    behavior: positive
+    layer: e2e
+    priority: critical
+    technique: checklist
+    covers: [AC-9]
+    preconditions:
+      - A screen reader (NVDA or VoiceOver) is running
+    steps:
+      - action: Move to the code field with the keyboard only
+        expected: The field has the visible label "Discount code", and the screen reader reads it when the field gets focus
+      - action: Apply the expired code SUMMER24
+        expected: The screen reader announces "This code is invalid or has expired." without the focus moving
+      - action: Apply SAVE10 to a cart with subtotal €19.99
+        expected: The screen reader announces "Add €0.01 more to use this code."
+    tags: [discount-code, accessibility]
+    automation: not-suitable
+    tms_id: SHOPQA-9
+
+  - id: SCRUM-12-TC-04
+    title: A code that no longer qualifies after a cart change is removed with a notice
+    type: functional
+    behavior: positive
+    layer: e2e
+    priority: critical
+    technique: state-transition
+    covers: [AC-10]
+    preconditions:
+      - Cart with two items (€15.00 and €10.00), SAVE10 applied
+    steps:
+      - action: Change the quantity of the €10.00 item to 2
+        data: subtotal €35.00
+        expected: SAVE10 stays applied and the discount line updates to "SAVE10 −€3.50"
+      - action: Remove both €10.00 items
+        data: subtotal €15.00, SAVE10 minimum €20.00
+        expected: SAVE10 is removed and the notice "Your code SAVE10 was removed because your order no longer meets its conditions." is shown; the total has no discount
+    tags: [discount-code, money]
+    automation: candidate
+    tms_id: SHOPQA-10
